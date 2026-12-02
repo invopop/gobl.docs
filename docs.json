@@ -427,6 +427,12 @@
       ]
     }
   },
+  "redirects": [
+    {
+      "destination": "/regimes/el",
+      "source": "/regimes/gr"
+    }
+  ],
   "styling": {
     "codeblocks": "system"
   },
