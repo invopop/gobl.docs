@@ -10,10 +10,9 @@ exceed AED 375,000 in a 12-month period, with voluntary registration
 available above AED 187,500. Registered businesses receive a Tax
 Registration Number (TRN) which must be included on all tax invoices.
 
-Simplified VAT invoices may be used when the recipient is not VAT
-registered, or when the transaction value does not exceed AED 10,000
-for VAT-registered recipients. Credit notes are supported for
-correcting invoices.
+Credit notes are supported for correcting invoices. Electronic
+invoicing is being phased in through PINT AE, the UAE's Peppol
+specification.
 
 ## Base Details
 
@@ -42,22 +41,6 @@ correcting invoices.
 The types of invoices that can be created with a preceding definition:
 - `credit-note`
 
-## Scenarios
-
-Scenarios attach notes and extensions to a document when its filters match.
-[Read more about scenarios](/overview/scenarios).
-
-<AccordionGroup>
-<Accordion title="bill/invoice">
-
-| Tags | Categories | Output |
-| --- | --- | --- |
-| `reverse-charge` | `VAT` | <code class="code-block">&#123;<br/>&nbsp;&nbsp;"note": &#123;<br/>&nbsp;&nbsp;&nbsp;&nbsp;"cat": "VAT",<br/>&nbsp;&nbsp;&nbsp;&nbsp;"key": "reverse-charge",<br/>&nbsp;&nbsp;&nbsp;&nbsp;"text": "Reverse Charge"<br/>&nbsp;&nbsp;&#125;<br/>&#125;</code> |
-| `simplified` | `VAT` | <code class="code-block">&#123;<br/>&nbsp;&nbsp;"note": &#123;<br/>&nbsp;&nbsp;&nbsp;&nbsp;"cat": "VAT",<br/>&nbsp;&nbsp;&nbsp;&nbsp;"key": "simplified",<br/>&nbsp;&nbsp;&nbsp;&nbsp;"text": "Simplified Tax Invoice"<br/>&nbsp;&nbsp;&#125;<br/>&#125;</code> |
-
-</Accordion>
-</AccordionGroup>
-
 ## Validation Rules
 
 Validation rules check each struct against a set of assertions and report any
@@ -69,6 +52,19 @@ failures with a unique code and message.
 
 | Field | Test | Validation Code / Message |
 | ----- | ---- | ------------------------- |
-| `code` | <ul class="gobl-test"><li>Code in [AE]</li><li>Matches `^\d{15}$`</li></ul> | `GOBL-AE-TAX-IDENTITY-01`<br />Invalid UAE tax identity code |
+| `code` | <ul class="gobl-test"><li>Code in [AE]</li><li>Matches `^1\d{14}$`</li></ul> | `GOBL-AE-TAX-IDENTITY-01`<br />UAE tax identity code must be 15 digits starting with 1 |
+| `code` | <ul class="gobl-test"><li>Matches `^1\d{14}$`</li><li>Valid TIN check digit</li></ul> | `GOBL-AE-TAX-IDENTITY-02`<br />UAE tax identity code must have a valid Luhn check digit in the first 10 digits (TIN) |
+| `code` | <ul class="gobl-test"><li>Matches `^1\d{14}$`</li><li>Matches 03$</li></ul> | `GOBL-AE-TAX-IDENTITY-03`<br />UAE tax identity code must end with 03 |
+</Accordion>
+<Accordion title="org.Identity">
+
+| Field | Test | Validation Code / Message |
+| ----- | ---- | ------------------------- |
+| `code` | <ul class="gobl-test"><li>Type in [TIN]</li><li>Matches `^1\d{9}$`</li></ul> | `GOBL-AE-ORG-IDENTITY-01`<br />UAE TIN must be 10 digits starting with 1 |
+| `code` | <ul class="gobl-test"><li>Matches `^1\d{9}$`</li><li>Valid TIN check digit</li></ul> | `GOBL-AE-ORG-IDENTITY-02`<br />UAE TIN must end in a valid check digit |
+| `code` | <ul class="gobl-test"><li>Type in [EID]</li><li>Matches `^784\d{12}$`</li></ul> | `GOBL-AE-ORG-IDENTITY-03`<br />Emirates ID number must be 15 digits starting with 784 |
+| `code` | <ul class="gobl-test"><li>Type in [TRN]</li><li>Matches `^1\d{14}$`</li></ul> | `GOBL-AE-ORG-IDENTITY-04`<br />UAE TRN must be 15 digits starting with 1 |
+| `code` | <ul class="gobl-test"><li>Matches `^1\d{14}$`</li><li>Valid TIN check digit</li></ul> | `GOBL-AE-ORG-IDENTITY-05`<br />UAE TRN must have a valid Luhn check digit in the first 10 digits (TIN) |
+| `code` | <ul class="gobl-test"><li>Matches `^1\d{14}$`</li><li>Matches 03$</li></ul> | `GOBL-AE-ORG-IDENTITY-06`<br />UAE TRN must end with 03 |
 </Accordion>
 </AccordionGroup>

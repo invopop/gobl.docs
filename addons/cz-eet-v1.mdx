@@ -1,0 +1,106 @@
+---
+title: Czech Republic EET 2.0
+---
+
+Key: `cz-eet-v1`
+
+Module: [github.com/invopop/gobl.cz.eet](https://github.com/invopop/gobl.cz.eet)
+
+Support for EET 2.0 (evidence tržeb), the Czech sales-recording regime
+that applies from 1 January 2027. Payments taken in person (cash, card at
+the counter, vouchers and similar) are sent as signed data messages to the
+Financial Administration, which answers each with a confirmation code
+(POK).
+
+The message carries no lines, taxes or customer: only the merchant's tax
+ID, the recording unit and end device the payment was taken on, its
+sequence number and time, and the amount received in CZK. Every payment
+taken in person gets its own receipt with the addon.
+
+The payment's issue date and time are the moment the money was received,
+in Czech local time (Europe/Prague), which EET records with seconds.
+
+## Sources
+- [Finanční správa - Dokumenty k EET 2.0](https://eet.gov.cz/cs/o-eet/dokumenty-k-eet-2-0)
+
+## Extensions
+### EET: Income of Several Taxpayers
+
+Whether the sale is income of several taxpayers, sent as
+`povereni_vice_popl` (item description, chapter 3, situation 5). With an
+ordering issuer, a third party records it for them; without one, the
+supplier records it for all of them. Without the extension, the sale is
+income of the supplier alone.
+
+<Accordion title="cz-eet-multiple-taxpayers">
+
+| Code | Name |
+| ---- | ---- |
+| `true` | Yes |
+| `false` | No |
+</Accordion>
+### EET: Prepaid Credit Loaded
+
+Whether the payment line loads prepaid credit in a limited network, such
+as a wallet topped up or a voucher sold. The lines marked `true` add up,
+refund lines subtracted, to the part of the total sent as
+`urceno_cerp_zuct` (item 13), left out when it is zero. A load and a
+purchase paid together (item 14, example 1) are one payment with a line
+for each. Without the extension, the line doesn't load credit.
+
+A gift voucher for a named product or service is not prepaid credit: the
+sale is recorded when the voucher is sold, and using it records nothing
+(item 14, example 4).
+
+```js
+"lines": [
+	{
+		"amount": "1000.00",
+		"ext": { "cz-eet-prepaid-load": "true" }
+	},
+	{ "amount": "50.00" }
+]
+```
+
+<Accordion title="cz-eet-prepaid-load">
+
+| Code | Name |
+| ---- | ---- |
+| `true` | Yes |
+| `false` | No |
+</Accordion>
+
+## Validation Rules
+
+Validation rules check each struct against a set of assertions and report any
+failures with a unique code and message.
+[Read more about validation](/overview/validation).
+
+<AccordionGroup>
+<Accordion title="bill.Payment">
+
+| Field | Test | Validation Code / Message |
+| ----- | ---- | ------------------------- |
+| <small>Payment</small> | <ul class="gobl-test"><li>Rate to CZK</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-02`<br />Payment must be in CZK or provide an exchange rate to CZK (EET celk_trzba) |
+| <small>Payment</small> | <ul class="gobl-test"><li>Sale number fits</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-04`<br />Payment series and code joined with '/' must be at most 25 letters, digits, spaces or . , : ; / # - _ (EET porad_cis) |
+| <small>Payment</small> | <ul class="gobl-test"><li>One unit and one device</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-08`<br />Ordering identities 'cz-eet-unit' and 'cz-eet-device' are required, one of each (EET id_jednotky, id_pokl) |
+| <small>Payment</small> | <ul class="gobl-test"><li>Total fits</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-11`<br />Payment total must be within ±99,999,999.99 CZK (EET celk_trzba) |
+| <small>Payment</small> | <ul class="gobl-test"><li>Total matches lines</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-12`<br />Payment total must be the sum of its lines, with refund lines subtracted (EET celk_trzba) |
+| <small>Payment</small> | <ul class="gobl-test"><li>Methods on the issue date</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-13`<br />Payment method date must be the payment's issue date, as each payment is recorded on its own (EET dat_trzby) |
+| <small>Payment</small> | <ul class="gobl-test"><li>Prepaid credit drawn fits</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-14`<br />Prepaid credit drawn must be within ±99,999,999.99 CZK (EET cerp_zuct) |
+| <small>Payment</small> | <ul class="gobl-test"><li>Prepaid credit loaded fits</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-21`<br />Prepaid credit loaded must be within ±99,999,999.99 CZK (EET urceno_cerp_zuct) |
+| `type`<br /><small class="gobl-field-calculated">Calculated</small> | <ul class="gobl-test"><li>One of [receipt]</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-01`<br />Payment type must be receipt, the payments EET records |
+| `code` | <ul class="gobl-test"><li class="gobl-test-present">Present</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-03`<br />Payment code is required (EET porad_cis) |
+| `issue_time`<br /><small class="gobl-field-calculated">Calculated</small> | <ul class="gobl-test"><li>Present</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-05`<br />Issue time is required (EET dat_trzby) |
+| `supplier.tax_id` | <ul class="gobl-test"><li>Tax ID with a code</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-06`<br />Supplier tax ID with a code is required (EET eic_popl) |
+| `supplier.tax_id.country` | <ul class="gobl-test"><li>One of [CZ]</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-07`<br />Supplier tax ID must be Czech (EET eic_popl) |
+| `ext` | <ul class="gobl-test"><li>Ext 'cz-eet-multiple-taxpayers' in [true, false]</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-17`<br />Extension 'cz-eet-multiple-taxpayers' must be 'true' or 'false' (EET povereni_vice_popl) |
+| `ext` | <ul class="gobl-test"><li>Ext exclude [cz-eet-prepaid-load]</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-18`<br />Extension 'cz-eet-prepaid-load' goes in the payment lines |
+| `lines[*].ext` | <ul class="gobl-test"><li>Ext 'cz-eet-prepaid-load' in [true, false]</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-19`<br />Extension 'cz-eet-prepaid-load' must be 'true' or 'false' |
+| `lines[*].ext` | <ul class="gobl-test"><li>Ext exclude [cz-eet-multiple-taxpayers]</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-20`<br />Extension 'cz-eet-multiple-taxpayers' goes in the payment's extensions |
+| `ordering.identities[*]` | <ul class="gobl-test"><li>Unit code fits</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-09`<br />Identity 'cz-eet-unit' must be a number from 1 to 999999999 (EET id_jednotky) |
+| `ordering.identities[*]` | <ul class="gobl-test"><li>Device code fits</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-10`<br />Identity 'cz-eet-device' must be 1 to 20 letters, digits, spaces or . , : ; / # - _ (EET id_pokl) |
+| `ordering.issuer.tax_id` | <ul class="gobl-test"><li>Tax ID with a code</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-15`<br />Ordering issuer tax ID with a code is required (EET eic_popl) |
+| `ordering.issuer.tax_id.country` | <ul class="gobl-test"><li>One of [CZ]</li></ul> | `GOBL-CZ-EET-BILL-PAYMENT-16`<br />Ordering issuer tax ID must be Czech (EET eic_popl) |
+</Accordion>
+</AccordionGroup>
