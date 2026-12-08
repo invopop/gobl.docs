@@ -19,8 +19,8 @@ A scenario matches when **every** filter it defines is satisfied by the document
 
 | Filter | Matches against |
 | --- | --- |
-| **Type** | The document's [`type`](/draft-0/bill/invoice#type) (e.g. `standard`, `corrective`, `credit-note`). |
-| **Tags** | Tags applied to the document via [`$tags`](/draft-0/bill/invoice#tags) (e.g. `reverse-charge`, `simplified`, `self-billed`). |
+| **Type** | The document's [`type`](/draft-0/bill/invoice#properties) (e.g. `standard`, `corrective`, `credit-note`). |
+| **Tags** | Tags applied to the document via [`$tags`](/draft-0/bill/invoice#properties) (e.g. `reverse-charge`, `simplified`, `self-billed`). |
 | **Categories** | The set of [tax categories](/draft-0/tax/category_def) present across the document's line, charge, and discount taxes (e.g. `VAT`, `IGIC`). |
 | **Extension key / code** | A specific [tax extension](/draft-0/tax/extensions) being present, optionally with a specific value. |
 | **Custom filter** | A regime- or addon-defined function for cases the basic filters can't express. |
@@ -35,8 +35,8 @@ When a scenario matches, GOBL applies its outputs to the document:
 
 | Output | Where it lands |
 | --- | --- |
-| **Note** | Appended to the document's [`tax.notes`](/draft-0/bill/invoice#tax) array. The note carries its own `cat` (category) and `key`, and notes with the same category-and-key pair are deduplicated. |
-| **Extensions** | Merged into the document's [`tax.ext`](/draft-0/bill/invoice#tax) map. Useful for addons that need to attach a code identifying the document under a reporting standard. |
+| **Note** | Appended to the document's [`tax.notes`](/draft-0/bill/invoice#properties) array. The note carries its own `cat` (category) and `key`, and notes with the same category-and-key pair are deduplicated. |
+| **Extensions** | Merged into the document's [`tax.ext`](/draft-0/bill/invoice#properties) map. Useful for addons that need to attach a code identifying the document under a reporting standard. |
 | **Codes** | Made available through the scenario summary for downstream conversion processes; not auto-merged onto the document itself. |
 
 Outputs always land on the document, never on individual lines. That keeps the document model simple: a scenario filter may inspect line-level details to decide whether to fire, but the resulting note or extension belongs to the invoice as a whole.

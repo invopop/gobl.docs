@@ -48,7 +48,7 @@ Rules are organized into three layers, applied in order:
 
 ### Core rules
 
-Core rules apply to every GOBL document, regardless of country or configuration. They enforce the basic structure each document type requires. An [invoice](/draft-0/bill/invoice), for example, always needs a [`type`](/draft-0/bill/invoice#type), [`issue_date`](/draft-0/bill/invoice#issuedate), [`currency`](/draft-0/bill/invoice#currency), and [`supplier`](/draft-0/bill/invoice#supplier).
+Core rules apply to every GOBL document, regardless of country or configuration. They enforce the basic structure each document type requires. An [invoice](/draft-0/bill/invoice), for example, always needs a [`type`](/draft-0/bill/invoice#properties), [`issue_date`](/draft-0/bill/invoice#properties), [`currency`](/draft-0/bill/invoice#properties), and [`supplier`](/draft-0/bill/invoice#properties).
 
 Core rules live alongside the structs they validate in the GOBL source, and are listed under the **Validation Rules** section on each [schema's reference page](/draft-0).
 
@@ -86,7 +86,7 @@ Validation never stops at the first failure. The engine runs every applicable ru
 
 ## Calculated fields
 
-Some fields are marked as **calculated** in the validation tables. These fields are automatically populated by GOBL during the build step, *before* validation runs. For example, an [invoice's](/draft-0/bill/invoice) [`totals`](/draft-0/bill/invoice#totals) are computed from the line items, taxes, and discounts — you never need to provide them yourself.
+Some fields are marked as **calculated** in the validation tables. These fields are automatically populated by GOBL during the build step, *before* validation runs. For example, an [invoice's](/draft-0/bill/invoice) [`totals`](/draft-0/bill/invoice#properties) are computed from the line items, taxes, and discounts — you never need to provide them yourself.
 
 A validation rule that requires a calculated field to be present does not mean you must supply it as input. GOBL will fill it in during calculation, and validation will then confirm the result is correct.
 
