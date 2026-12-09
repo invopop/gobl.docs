@@ -90,6 +90,7 @@ failures with a unique code and message.
 | `lines` | <ul class="gobl-test"><li class="gobl-test-present">Present</li></ul> | `GOBL-EU-EN16931-BILL-INVOICE-03`<br />At least one line is required (BR-16) |
 | `supplier.addresses` | <ul class="gobl-test"><li class="gobl-test-present">Present</li></ul> | `GOBL-EU-EN16931-BILL-INVOICE-04`<br />Supplier addresses are required (BR-8) |
 | `customer.addresses` | <ul class="gobl-test"><li class="gobl-test-present">Present</li></ul> | `GOBL-EU-EN16931-BILL-INVOICE-05`<br />Customer addresses are required (BR-10) |
+| `customer.name` | <ul class="gobl-test"><li class="gobl-test-present">Present</li></ul> | `GOBL-EU-EN16931-BILL-INVOICE-09`<br />Customer name is required (BR-7) |
 | `payment` | <ul class="gobl-test"><li>Is due standard invoice</li><li class="gobl-test-present">Present</li></ul> | `GOBL-EU-EN16931-BILL-INVOICE-06`<br />Payment details are required when amount is due (BR-CO-25) |
 | `payment.terms` | <ul class="gobl-test"><li>Is due standard invoice</li><li class="gobl-test-present">Present</li></ul> | `GOBL-EU-EN16931-BILL-INVOICE-07`<br />Payment terms are required when amount is due (BR-CO-25) |
 </Accordion>
@@ -104,13 +105,13 @@ failures with a unique code and message.
 
 | Field | Test | Validation Code / Message |
 | ----- | ---- | ------------------------- |
-| <small>LineDiscount</small> | <ul class="gobl-test"><li>Reason or allowance</li></ul> | `GOBL-EU-EN16931-BILL-LINEDISCOUNT-01`<br />Either a reason or an allowance type extension is required (BR-41) |
+| <small>LineDiscount</small> | <ul class="gobl-test"><li>Reason or allowance</li></ul> | `GOBL-EU-EN16931-BILL-LINEDISCOUNT-01`<br />Either a reason or an allowance type extension is required (BR-42) |
 </Accordion>
 <Accordion title="bill.Charge">
 
 | Field | Test | Validation Code / Message |
 | ----- | ---- | ------------------------- |
-| <small>Charge</small> | <ul class="gobl-test"><li>Reason or charge</li></ul> | `GOBL-EU-EN16931-BILL-CHARGE-01`<br />Either a reason or a charge type extension is required (BR-36) |
+| <small>Charge</small> | <ul class="gobl-test"><li>Reason or charge</li></ul> | `GOBL-EU-EN16931-BILL-CHARGE-01`<br />Either a reason or a charge type extension is required (BR-38) |
 </Accordion>
 <Accordion title="bill.LineCharge">
 

@@ -7,7 +7,7 @@ PaymentLine defines the details of a line item in a payment document.
 
 ## Schema ID
 
-`https://gobl.org/draft-0/bill/payment#/$defs/PaymentLine`
+`https://gobl.org/draft-0/bill/payment-line`
 
 ## Properties
 
@@ -25,6 +25,7 @@ PaymentLine defines the details of a line item in a payment document.
 | Due | `due` | [num.Amount](/draft-0/num/amount) | Amount that still needs to be paid. |
 | Tax | `tax` | [tax.Total](/draft-0/tax/total) | Breakdown of the taxes applied to this payment line after taking into account currency conversion and the relative amounts. |
 | Notes | `notes` | array of [org.Note](/draft-0/org/note) | Additional notes specific to this line item for clarification purposes. |
+| Extensions | `ext` | [tax.Extensions](/draft-0/tax/extensions) | Extension codes that apply to the line. |
 
 
 ## Validation Rules
