@@ -17,12 +17,108 @@ of the EN 16931 default of "O" (outside scope).
 
 Jurisdiction-specific requirements are applied according to the
 document's tax regime: Australian and New Zealand documents are also
-validated against the PINT A-NZ rules.
+validated against the PINT A-NZ rules, and UAE documents against the
+PINT AE rules.
 
 ## Sources
 - [Peppol PINT specifications](https://docs.peppol.eu/poac/pint/)
 - [Peppol PINT A-NZ Billing specification](https://docs.peppol.eu/poac/aunz/pint-aunz/bis/)
 - [PINT A-NZ jurisdiction-aligned rules](https://docs.peppol.eu/poac/aunz/pint-aunz/trn-invoice/rule/PINT-jurisdiction-aligned-rules/)
+- [Peppol PINT AE Billing specification](https://docs.peppol.eu/poac/ae/v1.0.5/pint-ae/bis/)
+- [PINT AE jurisdiction-aligned rules](https://docs.peppol.eu/poac/ae/v1.0.5/pint-ae/trn-invoice/rule/PINT-jurisdiction-aligned-rules/)
+
+## Scenarios
+
+Scenarios attach notes and extensions to a document when its filters match.
+[Read more about scenarios](/overview/scenarios).
+
+<AccordionGroup>
+<Accordion title="bill/invoice">
+
+| Tags | Type | Output |
+| --- | --- | --- |
+| [custom](https://github.com/invopop/gobl.peppol/blob/v0.0.6/addon/pint/scenarios_ae.go#L52) | `standard` | <code class="code-block">&#123;<br/>&nbsp;&nbsp;"ext": &#123;<br/>&nbsp;&nbsp;&nbsp;&nbsp;"untdid-document-type": "480"<br/>&nbsp;&nbsp;&#125;<br/>&#125;</code> |
+| [custom](https://github.com/invopop/gobl.peppol/blob/v0.0.6/addon/pint/scenarios_ae.go#L52) | `credit-note` | <code class="code-block">&#123;<br/>&nbsp;&nbsp;"ext": &#123;<br/>&nbsp;&nbsp;&nbsp;&nbsp;"untdid-document-type": "81"<br/>&nbsp;&nbsp;&#125;<br/>&#125;</code> |
+
+</Accordion>
+</AccordionGroup>
+
+## Extensions
+### PINT AE: Transaction Type
+
+PINT AE invoice transaction type (BTAE-02): 8 binary flags of 0 or 1, in
+this order: free trade zone, deemed supply, profit margin scheme, summary
+invoice, continuous supply, disclosed agent billing, supply through
+e-commerce, and exports. Defaults to "00000000" when unset.
+
+<Accordion title="peppol-pint-ae-transaction-type">
+
+Pattern: `^[01]{8}$`
+</Accordion>
+### PINT AE: Credit Note Reason
+
+Reason for a PINT AE credit note (BTAE-03), from the Reasons for credit
+note code list. Required on credit notes (IBR-158-AE). Volume discounts
+("VD") have no preceding invoice; every other reason needs one
+(IBR-055-AE).
+
+<Accordion title="peppol-pint-ae-credit-note-reason">
+
+| Code | Name |
+| ---- | ---- |
+| `DL8.61.1.A` | If the supply was cancelled. |
+| `DL8.61.1.B` | If the tax treatment of the supply has changed due to a change in the nature of the supply. |
+| `DL8.61.1.C` | If the previously agreed consideration for the supply was altered for any reason (i.e. bad debt relief). |
+| `DL8.61.1.D` | If the recipient of goods or recipient of services returned them to the registrant in full or in part and the Consideration was returned in full or in part. |
+| `DL8.61.1.E` | If the tax was charged or tax treatment was applied in error. |
+| `VD` | Volume Discount. |
+</Accordion>
+### PINT AE: VAT Exemption Reason
+
+Reasons for exemption from UAE VAT under Article 46 of Federal Decree-Law
+No. 8 of 2017 (PINT AE Aligned-TaxExemptionCodes).
+
+<Accordion title="peppol-pint-ae-exemption">
+
+| Code | Name |
+| ---- | ---- |
+| `DL8.46.1` | Financial services |
+| `DL8.46.2` | Residential buildings |
+| `DL8.46.3` | Bare land |
+| `DL8.46.4` | Local passenger transport |
+</Accordion>
+### PINT AE: Type of Goods or Services
+
+Type of goods or services subject to the UAE domestic reverse charge
+mechanism under Article 48 of Federal Decree-Law No. 8 of 2017 (PINT AE
+BTAE-09, GoodsType code list). Required on the items of reverse charge
+lines (IBR-166-AE).
+
+<Accordion title="peppol-pint-ae-goods-type">
+
+| Code | Name |
+| ---- | ---- |
+| `DL8.48.8.2` | Electronic Devices |
+| `DL8.48.8.1` | Gold and Diamonds |
+| `DL8.48.8.3` | Metal Scrap Trading |
+| `DL8.48.3.1` | Crude or refined oil |
+| `DL8.48.3.2` | Unprocessed or processed natural gas |
+| `DL8.48.3.3` | Pure hydrocarbons |
+</Accordion>
+### PINT AE: Item Type
+
+PINT AE item type (BTAE-13): goods ("G"), services ("S"), or both goods
+and services ("B"). Derived automatically from the item's key ("goods" ->
+"G", "services" -> "S") unless set to "B" explicitly.
+
+<Accordion title="peppol-pint-ae-item-type">
+
+| Code | Name |
+| ---- | ---- |
+| `G` | Goods |
+| `S` | Services |
+| `B` | Both goods and services |
+</Accordion>
 
 ## Validation Rules
 
@@ -35,17 +131,74 @@ failures with a unique code and message.
 
 | Field | Test | Validation Code / Message |
 | ----- | ---- | ------------------------- |
-| `supplier` | <ul class="gobl-test"><li>Has identifier</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-01`<br />Invoice supplier must have a tax ID or identity (IBR-CO-26) |
+| `supplier.identities` | <ul class="gobl-test"><li>Not (has tax ID code)</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-01`<br />Invoice supplier must have a tax ID or identity (IBR-CO-26) |
 | `supplier.endpoints` | <ul class="gobl-test"><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-02`<br />Invoice supplier electronic address is required (IBR-081) |
 | `customer` | <ul class="gobl-test"><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-03`<br />Invoice customer is required (IBR-007) |
 | `customer.endpoints` | <ul class="gobl-test"><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-04`<br />Invoice customer electronic address is required (IBR-080) |
+| `payment.payee.name` | <ul class="gobl-test"><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-05`<br />Invoice payment payee name is required (ibr-017) |
+| `notes` | <ul class="gobl-test"><li>Length at most 1</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-06`<br />Invoice can have at most one note (ibr-sr-51) |
+| `lines[*].notes` | <ul class="gobl-test"><li>Length at most 1</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-07`<br />Invoice line can have at most one note (ibr-sr-34) |
+| <small>Invoice</small> | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>Can convert to [AED]</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-16`<br />Invoice exchange rates must include a rate from the invoice currency to AED (IBR-159-AE) |
+| <small>Invoice</small> | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>VAT point date before issue date</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-17`<br />Invoice value date (VAT point date) must be before the issue date (IBR-141-AE) |
+| `supplier.addresses[*].street` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-08`<br />Invoice supplier address street is required (IBR-143-AE) |
+| `supplier.addresses[*].locality` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-09`<br />Invoice supplier address city is required (IBR-143-AE) |
+| `supplier.addresses[*].region` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-10`<br />Invoice supplier address region is required (IBR-143-AE) |
+| `supplier.identities` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>Has legal scope identity</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-11`<br />Invoice supplier legal identity is required (IBR-150-AE) |
+| `supplier.identities[*]` | <ul class="gobl-test"><li>Tax scope</li><li>Type in [TIN]</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-12`<br />Invoice supplier tax scope identity must be a TIN (IBR-148-AE) |
+| `customer.addresses[*].street` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-13`<br />Invoice customer address street is required (IBR-144-AE) |
+| `customer.addresses[*].locality` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-14`<br />Invoice customer address city is required (IBR-144-AE) |
+| `customer.addresses[*].region` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-15`<br />Invoice customer address region is required (IBR-144-AE) |
+| `payment` | <ul class="gobl-test"><li>Not (invoice type in [credit-note], or deemed supply)</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-18`<br />Invoice payment details required, except on credit notes and deemed supplies (IBR-191-AE) |
+| `payment.instructions` | <ul class="gobl-test"><li>Not (invoice type in [credit-note], or deemed supply)</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-19`<br />Invoice payment instructions required, except on credit notes and deemed supplies (IBR-191-AE) |
+| `payment.terms` | <ul class="gobl-test"><li>Amount due is positive</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-20`<br />Invoice payment terms are required when the amount due is positive, except on credit notes and deemed supplies (IBR-127-AE) |
+| `payment.terms.due_dates` | <ul class="gobl-test"><li>Amount due is positive</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-21`<br />Invoice payment terms due date is required when the amount due is positive, except on credit notes and deemed supplies (IBR-127-AE) |
+| `supplier` | <ul class="gobl-test"><li>Not (document type is invoice outside scope or credit note related to goods and services)</li><li>Has tax ID code</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-22`<br />Invoice supplier tax ID code is required, except on outside scope documents (IBR-134-AE) |
+| `customer.identities` | <ul class="gobl-test"><li>Document type is invoice outside scope or credit note related to goods and services</li><li>Has legal scope identity</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-23`<br />Invoice customer legal identity is required on outside scope documents or credit notes related to goods and services (IBR-136-AE) |
+| `value_date` | <ul class="gobl-test"><li>Invoice type in [credit-note]</li><li>Not (present)</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-24`<br />Invoice value date (VAT point date) must not be set on credit notes (IBR-124-AE) |
+| `tax.ext` | <ul class="gobl-test"><li>Document type is credit note or credit note related to goods and services</li><li>Ext require [peppol-pint-ae-credit-note-reason]</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-25`<br />Invoice tax extension peppol-pint-ae-credit-note-reason is required on credit notes (IBR-158-AE) |
+| `preceding` | <ul class="gobl-test"><li>Volume discount</li><li>Not (present)</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-26`<br />Invoice preceding reference must not be set on volume discount credit notes (IBR-055-AE) |
+| `preceding` | <ul class="gobl-test"><li>Not (volume discount)</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-27`<br />Invoice preceding reference is required on credit notes, except for volume discounts (IBR-055-AE) |
+| `lines[*].taxes[*].ext` | <ul class="gobl-test"><li>Margin scheme</li><li>Ext require [untdid-tax-category], and ext 'untdid-tax-category' in [E], and ext exclude [peppol-pint-ae-exemption]</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-28`<br />Invoice line taxes on a margin scheme must be exempt, without peppol-pint-ae-exemption (IBR-116-AE) |
+| `discounts` | <ul class="gobl-test"><li>Margin scheme</li><li>Empty</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-29`<br />Invoice margin scheme cannot have discounts (IBR-116-AE) |
+| `charges` | <ul class="gobl-test"><li>Margin scheme</li><li>Empty</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-30`<br />Invoice margin scheme cannot have charges (IBR-116-AE) |
+| `supplier.identities` | <ul class="gobl-test"><li>Not (has tax ID code)</li><li>Has tax scope identity</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-31`<br />Invoice supplier must have a tax ID or tax-scope identity (TIN) on outside scope documents or credit notes related to goods and services (IBR-177-AE) |
+| `customer` | <ul class="gobl-test"><li>Has reverse charge lines</li><li>Has tax ID code</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-32`<br />Invoice customer tax ID is required with reverse charge (IBR-103-AE) |
+| `tax.ext` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>Ext 'untdid-document-type' in [380, 480, 381, 81, 389, 261]</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-33`<br />Invoice document type must be 380, 480, 381, 81, 389 or 261 (ibr-cl-01) |
+| `tax.ext` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>Ext 'peppol-pint-ae-transaction-type' matches pattern `^[01]{8}$`</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-34`<br />Invoice tax extension peppol-pint-ae-transaction-type must be an 8-digit binary string (IBR-154-AE) |
+| `tax.ext` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>Ext 'peppol-pint-ae-credit-note-reason' in [DL8.61.1.A, DL8.61.1.B, DL8.61.1.C, DL8.61.1.D, DL8.61.1.E, VD]</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-35`<br />Invoice tax extension peppol-pint-ae-credit-note-reason must be from the Reasons for credit note code list (IBR-001-AE) |
+| `ordering.buyer.identities[*]` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>Type in [TIN, TRN]</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-36`<br />Invoice ordering buyer identity must be of type TIN or TRN (BTAE-01) |
+| `ordering.seller.identities[*]` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>Type in [TRN]</li></ul> | `GOBL-PEPPOL-PINT-BILL-INVOICE-37`<br />Invoice ordering seller identity must be of type TRN (BTAE-14) |
+</Accordion>
+<Accordion title="bill.Charge">
+
+| Field | Test | Validation Code / Message |
+| ----- | ---- | ------------------------- |
+| `taxes` | <ul class="gobl-test"><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-CHARGE-01`<br />Charge taxes are required (aligned-ibrp-037) |
+</Accordion>
+<Accordion title="bill.Line">
+
+| Field | Test | Validation Code / Message |
+| ----- | ---- | ------------------------- |
+| `taxes` | <ul class="gobl-test"><li>Context: regime in [AU,NZ]</li><li>All of [GST]</li></ul> | `GOBL-PEPPOL-PINT-BILL-LINE-01`<br />Line taxes must include a GST combo (ALIGNED-IBRP-050-AUNZ) |
+| `taxes` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>All of [VAT]</li></ul> | `GOBL-PEPPOL-PINT-BILL-LINE-02`<br />Line taxes must include a VAT combo (IBR-145-AE) |
+| `item.description` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-LINE-03`<br />Line item description is required (IBR-125-AE) |
+| `item.ext` | <ul class="gobl-test"><li>Reverse charge VAT</li><li>Ext require [peppol-pint-ae-goods-type]</li></ul> | `GOBL-PEPPOL-PINT-BILL-LINE-04`<br />Reverse charge line item needs the type of goods or services in the peppol-pint-ae-goods-type extension (IBR-166-AE) |
+| `item.identities` | <ul class="gobl-test"><li>Reverse charge VAT</li><li>Has a ext [iso-scheme-id] in [0160]</li></ul> | `GOBL-PEPPOL-PINT-BILL-LINE-06`<br />Reverse charge line item needs a GTIN identity (key "gtin") (IBR-174-AE) |
+| `item.ext` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>Ext 'peppol-pint-ae-goods-type' in [DL8.48.8.2, DL8.48.8.1, DL8.48.8.3, DL8.48.3.1, DL8.48.3.2, DL8.48.3.3]</li></ul> | `GOBL-PEPPOL-PINT-BILL-LINE-05`<br />Line item type of goods or services (peppol-pint-ae-goods-type) must be from the PINT AE code list (IBR-006-AE) |
+| `taxes` | <ul class="gobl-test"><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-BILL-LINE-07`<br />Line taxes are required (ibr-sr-58) |
 </Accordion>
 <Accordion title="tax.Combo">
 
 | Field | Test | Validation Code / Message |
 | ----- | ---- | ------------------------- |
-| `ext` | <ul class="gobl-test"><li>Ext 'untdid-tax-category' in [AE, E, G, K, O, S, Z]</li></ul> | `GOBL-PEPPOL-PINT-TAX-COMBO-01`<br />Invoice line tax category code must be a recognised PINT UNTDID 5305 code |
-| `ext` | <ul class="gobl-test"><li>Context: regime in [AU,NZ]</li><li>Ext 'untdid-tax-category' in [E, S, Z, G, O]</li></ul> | `GOBL-PEPPOL-PINT-TAX-COMBO-02`<br />Tax category code must be an A-NZ UNCL5305 code: E, S, Z, G or O (ALIGNED-IBRP-CL-01-AUNZ) |
+| `ext` | <ul class="gobl-test"><li>Ext 'untdid-tax-category' in [AE, E, G, K, O, S, Z]</li></ul> | `GOBL-PEPPOL-PINT-TAX-COMBO-01`<br />Tax combo category code must be a recognised PINT UNTDID 5305 code |
+| `ext` | <ul class="gobl-test"><li>Context: regime in [AU,NZ]</li><li>Ext 'untdid-tax-category' in [E, S, Z, G, O]</li></ul> | `GOBL-PEPPOL-PINT-TAX-COMBO-02`<br />Tax combo category code must be an A-NZ UNCL5305 code: E, S, Z, G or O (ALIGNED-IBRP-CL-01-AUNZ) |
+| `percent`<br /><small class="gobl-field-calculated">Calculated</small> | <ul class="gobl-test"><li>Tax combo is standard rated</li><li>Min 0</li></ul> | `GOBL-PEPPOL-PINT-TAX-COMBO-03`<br />Tax combo percent must be greater than 0 (ALIGNED-IBRP-S-05/06/07-AUNZ) |
+| `percent`<br /><small class="gobl-field-calculated">Calculated</small> | <ul class="gobl-test"><li>Tax combo is zero rated</li><li>Equals 0%</li></ul> | `GOBL-PEPPOL-PINT-TAX-COMBO-04`<br />Tax combo percent must be 0.00 (ALIGNED-IBRP-Z-05/06/07-AUNZ) |
+| `ext` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>Ext 'untdid-tax-category' in [E, S, Z, O, AE]</li></ul> | `GOBL-PEPPOL-PINT-TAX-COMBO-05`<br />Tax combo category code must be an AE UNCL5305 code: E, S, Z, O or AE (IBR-139-AE) |
+| `percent`<br /><small class="gobl-field-calculated">Calculated</small> | <ul class="gobl-test"><li>Tax combo is standard rated</li><li>Equals 5%</li></ul> | `GOBL-PEPPOL-PINT-TAX-COMBO-06`<br />Tax combo percent must be 5.00 (IBR-190-AE, ALIGNED-IBRP-S-05/06/07) |
+| `percent`<br /><small class="gobl-field-calculated">Calculated</small> | <ul class="gobl-test"><li>Tax combo is zero rated</li><li>Equals 0%</li></ul> | `GOBL-PEPPOL-PINT-TAX-COMBO-07`<br />Tax combo percent must be 0.00 (ALIGNED-IBRP-Z-05/06/07, IBR-120-AE) |
+| `ext` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>Ext 'peppol-pint-ae-exemption' in [DL8.46.1, DL8.46.2, DL8.46.3, DL8.46.4]</li></ul> | `GOBL-PEPPOL-PINT-TAX-COMBO-08`<br />VAT exemption reason (peppol-pint-ae-exemption) must be one of PINT AE's: DL8.46.1, DL8.46.2, DL8.46.3 or DL8.46.4 (code list Aligned-TaxExemptionCodes) |
 </Accordion>
 <Accordion title="tax.CategoryTotal">
 
@@ -53,11 +206,39 @@ failures with a unique code and message.
 | ----- | ---- | ------------------------- |
 | <small>CategoryTotal</small> | <ul class="gobl-test"><li>Context: regime in [AU,NZ]</li><li>Outside scope tax is exclusive</li></ul> | `GOBL-PEPPOL-PINT-TAX-CATEGORYTOTAL-01`<br />GST breakdown not subject to tax cannot be combined with other tax categories (ALIGNED-IBRP-O-11-AUNZ) |
 </Accordion>
+<Accordion title="org.Party">
+
+| Field | Test | Validation Code / Message |
+| ----- | ---- | ------------------------- |
+| `identities[*]` | <ul class="gobl-test"><li>Legal scope</li><li>Key in [passport], or type in [TL, EID, CD]</li></ul> | `GOBL-PEPPOL-PINT-ORG-PARTY-01`<br />Party legal identity must be a trade license, Emirates ID, passport or Cabinet Decision with a UAE Peppol endpoint other than 9900000098 or 9900000099 (IBR-173-AE, IBR-181-AE, IBR-180-AE, IBR-183-AE) |
+</Accordion>
+<Accordion title="org.Address">
+
+| Field | Test | Validation Code / Message |
+| ----- | ---- | ------------------------- |
+| `region` | <ul class="gobl-test"><li>UAE address</li><li class="gobl-test-present">Present</li><li>Matches `^(AUH\|DXB\|SHJ\|UAQ\|FUJ\|AJM\|RAK)$`</li></ul> | `GOBL-PEPPOL-PINT-ORG-ADDRESS-01`<br />Address region must be an emirate code (AUH, DXB, SHJ, UAQ, FUJ, AJM or RAK) when the country is AE (IBR-128-AE) |
+</Accordion>
+<Accordion title="org.Item">
+
+| Field | Test | Validation Code / Message |
+| ----- | ---- | ------------------------- |
+| `identities` | <ul class="gobl-test"><li>Goods or goods and services</li><li>Has a key in [hsn]</li></ul> | `GOBL-PEPPOL-PINT-ORG-ITEM-01`<br />Item of goods, or of goods and services, needs an HS classification identity with key "hsn" (IBR-184-AE, IBR-186-AE) |
+| `ext` | <ul class="gobl-test"><li>Context: regime in [AE]</li><li>Ext 'peppol-pint-ae-item-type' in [G, S, B]</li></ul> | `GOBL-PEPPOL-PINT-ORG-ITEM-02`<br />Item type (peppol-pint-ae-item-type) must be G, S or B (BTAE-13) |
+</Accordion>
+<Accordion title="org.Identity">
+
+| Field | Test | Validation Code / Message |
+| ----- | ---- | ------------------------- |
+| `country` | <ul class="gobl-test"><li>Key in [passport]</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-ORG-IDENTITY-01`<br />Passport identity must have the issuing country (IBR-012-AE, IBR-010-AE) |
+| `description` | <ul class="gobl-test"><li>Type in [TL]</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-ORG-IDENTITY-02`<br />Trade license identity must have the issuing authority in its description (IBR-172-AE, IBR-101-AE) |
+</Accordion>
 <Accordion title="pay.Instructions">
 
 | Field | Test | Validation Code / Message |
 | ----- | ---- | ------------------------- |
 | `credit_transfer` | <ul class="gobl-test"><li>Payment means is credit transfer</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-PAY-INSTRUCTIONS-01`<br />Invoice credit transfer instructions must include a payment account identifier (ALIGNED-IBRP-018) |
+| `credit_transfer` | <ul class="gobl-test"><li>Payment means is credit transfer</li><li class="gobl-test-present">Present</li></ul> | `GOBL-PEPPOL-PINT-PAY-INSTRUCTIONS-02`<br />Payment instructions credit transfer is required with the payment means 30 (IBR-192-AE) |
+| `credit_transfer[*]` | <ul class="gobl-test"><li>Payment means is credit transfer</li><li>Has IBAN or account number</li></ul> | `GOBL-PEPPOL-PINT-PAY-INSTRUCTIONS-03`<br />Payment instructions credit transfer must include an IBAN or account number with the payment means 30 (IBR-192-AE) |
 </Accordion>
 <Accordion title="pay.CreditTransfer">
 
