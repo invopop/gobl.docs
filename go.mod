@@ -4,7 +4,7 @@ go 1.26.11
 
 require (
 	github.com/invopop/gobl v0.513.0
-	github.com/invopop/gobl.dev v0.513.0
+	github.com/invopop/gobl.dev v0.513.4
 	github.com/wk8/go-ordered-map/v2 v2.1.8
 )
 
@@ -19,9 +19,9 @@ require (
 	github.com/go-jose/go-jose/v4 v4.1.6 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/invopop/gobl.ar.arca v0.0.3 // indirect
-	github.com/invopop/gobl.br.nfe v0.0.4 // indirect
+	github.com/invopop/gobl.br.nfe v0.0.5 // indirect
 	github.com/invopop/gobl.br.nfse v0.0.4 // indirect
-	github.com/invopop/gobl.cii v0.85.0 // indirect
+	github.com/invopop/gobl.cii v0.87.0 // indirect
 	github.com/invopop/gobl.co.dian v0.0.5 // indirect
 	github.com/invopop/gobl.cz.eet v0.0.2 // indirect
 	github.com/invopop/gobl.de.xinvoice v0.0.10 // indirect
@@ -29,15 +29,15 @@ require (
 	github.com/invopop/gobl.es.facturae v0.30.0 // indirect
 	github.com/invopop/gobl.es.verifactu v0.41.0 // indirect
 	github.com/invopop/gobl.fi.finvoice v0.0.6 // indirect
-	github.com/invopop/gobl.fr.ctc v0.0.19 // indirect
+	github.com/invopop/gobl.fr.ctc v0.0.20 // indirect
 	github.com/invopop/gobl.it.sdi v0.90.0 // indirect
-	github.com/invopop/gobl.mx.cfdi v0.68.0 // indirect
-	github.com/invopop/gobl.peppol v0.0.5 // indirect
+	github.com/invopop/gobl.mx.cfdi v0.70.0 // indirect
+	github.com/invopop/gobl.peppol v0.0.6 // indirect
 	github.com/invopop/gobl.pl.ksef v0.49.0 // indirect
 	github.com/invopop/gobl.pt.saft v0.0.13 // indirect
 	github.com/invopop/gobl.ro.anaf v0.7.0 // indirect
 	github.com/invopop/gobl.sa.zatca v0.0.7 // indirect
-	github.com/invopop/gobl.ubl v0.103.0 // indirect
+	github.com/invopop/gobl.ubl v0.106.0 // indirect
 	github.com/invopop/jsonschema v0.14.0 // indirect
 	github.com/invopop/validation v0.8.0 // indirect
 	github.com/invopop/xmlctx v0.14.0 // indirect
@@ -46,6 +46,7 @@ require (
 	github.com/jonboulle/clockwork v0.5.0 // indirect
 	github.com/magefile/mage v1.17.2 // indirect
 	github.com/mailru/easyjson v0.9.1 // indirect
+	github.com/nbio/xml v0.0.0-20260120185757-5486e0eaec83 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
 	github.com/russellhaering/goxmldsig v1.6.1 // indirect
 	go.yaml.in/yaml/v4 v4.0.0-rc.2 // indirect
