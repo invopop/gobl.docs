@@ -160,6 +160,21 @@ a `br-nfe-state-reg` identity or `9` when it does not.
 | `2` | ICMS taxpayer exempt from registration |
 | `9` | Non-taxpayer |
 </Accordion>
+### Final Consumer Indicator
+
+Indicates whether the invoice is an operation with a final consumer
+(SEFAZ field `indFinal`, B25a). If not provided, GOBL sets it during
+normalization: `1` for NFC-e documents and `0` for NF-e documents.
+Set it to `1` explicitly for NF-e documents issued to a final
+consumer, such as a non-taxpayer customer.
+
+<Accordion title="br-nfe-final-consumer">
+
+| Code | Name |
+| ---- | ---- |
+| `0` | Normal |
+| `1` | Final consumer |
+</Accordion>
 ### ICMS Tax Status Code (CST)
 
 ICMS tax status code (CST) for the line item, used by issuers under the normal
@@ -429,6 +444,7 @@ failures with a unique code and message.
 | `tax.ext` | <ul class="gobl-test"><li>Ext 'br-nfe-presence' in [0, 1, 2, 3, 4, 5, 9]</li></ul> | `GOBL-BR-NFE-BILL-INVOICE-45`<br />'br-nfe-presence' extension, when set, must be a valid code |
 | `tax.ext` | <ul class="gobl-test"><li>Ext 'br-nfe-purpose' in [1, 2, 3, 4, 5, 6]</li></ul> | `GOBL-BR-NFE-BILL-INVOICE-46`<br />'br-nfe-purpose' extension, when set, must be a valid code |
 | `tax.ext` | <ul class="gobl-test"><li>Ext 'br-nfe-operation-type' in [0, 1]</li></ul> | `GOBL-BR-NFE-BILL-INVOICE-47`<br />'br-nfe-operation-type' extension, when set, must be a valid code |
+| `tax.ext` | <ul class="gobl-test"><li>Ext 'br-nfe-final-consumer' in [0, 1]</li></ul> | `GOBL-BR-NFE-BILL-INVOICE-54`<br />'br-nfe-final-consumer' extension, when set, must be a valid code |
 | `tax.ext` | <ul class="gobl-test"><li>NFe model</li><li>Ext 'br-nfe-presence' not in [4]</li></ul> | `GOBL-BR-NFE-BILL-INVOICE-27`<br />NF-e invoices do not support '4' for 'br-nfe-presence' |
 | `tax.ext` | <ul class="gobl-test"><li>NFCe model</li><li>Ext 'br-nfe-presence' in [1, 4]</li></ul> | `GOBL-BR-NFE-BILL-INVOICE-28`<br />NFC-e invoices require in-person or delivery for 'br-nfe-presence' |
 | `tax.ext` | <ul class="gobl-test"><li>Credit note purpose</li><li>Ext require [br-nfe-credit-note-type]</li></ul> | `GOBL-BR-NFE-BILL-INVOICE-40`<br />Credit note invoices require 'br-nfe-credit-note-type' extension |

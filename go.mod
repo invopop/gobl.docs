@@ -4,7 +4,7 @@ go 1.26.11
 
 require (
 	github.com/invopop/gobl v0.513.0
-	github.com/invopop/gobl.dev v0.513.4
+	github.com/invopop/gobl.dev v0.513.8
 	github.com/wk8/go-ordered-map/v2 v2.1.8
 )
 
@@ -19,12 +19,12 @@ require (
 	github.com/go-jose/go-jose/v4 v4.1.6 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/invopop/gobl.ar.arca v0.0.3 // indirect
-	github.com/invopop/gobl.br.nfe v0.0.5 // indirect
+	github.com/invopop/gobl.br.nfe v0.0.6 // indirect
 	github.com/invopop/gobl.br.nfse v0.0.4 // indirect
 	github.com/invopop/gobl.cii v0.87.0 // indirect
 	github.com/invopop/gobl.co.dian v0.0.5 // indirect
 	github.com/invopop/gobl.cz.eet v0.0.2 // indirect
-	github.com/invopop/gobl.de.xinvoice v0.0.10 // indirect
+	github.com/invopop/gobl.de.xinvoice v0.0.13 // indirect
 	github.com/invopop/gobl.dk.oioubl v0.0.9 // indirect
 	github.com/invopop/gobl.es.facturae v0.30.0 // indirect
 	github.com/invopop/gobl.es.verifactu v0.41.0 // indirect
@@ -34,7 +34,7 @@ require (
 	github.com/invopop/gobl.mx.cfdi v0.70.0 // indirect
 	github.com/invopop/gobl.peppol v0.0.6 // indirect
 	github.com/invopop/gobl.pl.ksef v0.49.0 // indirect
-	github.com/invopop/gobl.pt.saft v0.0.13 // indirect
+	github.com/invopop/gobl.pt.saft v0.0.15 // indirect
 	github.com/invopop/gobl.ro.anaf v0.7.0 // indirect
 	github.com/invopop/gobl.sa.zatca v0.0.7 // indirect
 	github.com/invopop/gobl.ubl v0.106.0 // indirect
