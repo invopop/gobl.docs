@@ -18,6 +18,7 @@ Support for the Argentina ARCA v4 standard for electronic invoicing.
 One or all of the following extensions may be required as part of the correction
 options. See the [Extensions](#extensions) section for possible values.
 - `ar-arca-doc-type`
+- `ar-arca-fce-annulment`
 
 ## Extensions
 ### Argentina ARCA Document Type
@@ -209,6 +210,10 @@ DNI (code `96`), passport, or provincial identity cards.
 When the customer has a CUIT, CUIL, or a valid foreign tax identification number,
 these should be included in the `tax_id` field instead, and this extension is not required.
 
+The exception is tourism invoices (Comprobante T) with relation `2`, `3`, `4` or `6`,
+which only accept a CUIT: a foreign customer also adds the CUIT país of its country as
+an identity with code `80`.
+
 Example usage for a final consumer with DNI:
 
 ```json
@@ -276,9 +281,10 @@ in the customer's `ext` field when the customer is required.
 
 GOBL will automatically normalize this value based on the customer's tax identification:
 
-Customer without tax ID (final consumers): Defaults to `5` (Final Consumer). Also
-accepts `4` (Exempt Subject), `7` (Uncategorized), `10` (VAT Exempt Law 19640),
-or `15` (VAT Not Applicable).
+Customer without tax ID: Defaults to `5` (Final Consumer). Also accepts `4` (Exempt
+Subject), `7` (Uncategorized), `10` (VAT Exempt Law 19640), `15` (VAT Not Applicable),
+`9` (Foreign Customer), or `8` (Foreign Supplier). Use `9` for foreign customers
+identified only by a CUIT país, passport, or foreign ID card.
 
 Customer with foreign tax ID: Defaults to `9` (Foreign Customer). Also accepts
 `8` (Foreign Supplier).
@@ -345,6 +351,37 @@ available via the `consultarCodigosItemTurismo` operation of the WSCT service.
 | `2` | Hotel with Breakfast |
 | `5` | Surplus |
 </Accordion>
+### Argentina ARCA FCE Transfer
+
+System that an accepted MiPyMEs Electronic Credit Invoice (FCE) is transferred to so that
+it can be negotiated. Not related to the bank transfer used to pay the invoice. Used on
+`payment.instructions.ext` of FCE invoices (doc types 201/206/211), where ARCA requires it.
+
+Corresponds to the `Opcionales` ID `27` in the WSFE web service.
+
+<Accordion title="ar-arca-fce-transfer">
+
+| Code | Name |
+| ---- | ---- |
+| `SCA` | Transfer to the Open Circulation System |
+| `ADC` | Collective Deposit Agent |
+</Accordion>
+### Argentina ARCA FCE Annulment
+
+Indicates whether a MiPyMEs Electronic Debit or Credit Note (FCE) annuls a document that
+the buyer rejected in ARCA's registry. Use `S` only after a rejection, and `N` in any other
+case. Used on `tax.ext` of FCE notes (doc types 202/203/207/208/212/213), where ARCA
+requires it.
+
+Corresponds to the `Opcionales` ID `22` in the WSFE web service.
+
+<Accordion title="ar-arca-fce-annulment">
+
+| Code | Name |
+| ---- | ---- |
+| `S` | Annulment |
+| `N` | Not an annulment |
+</Accordion>
 
 ## Validation Rules
 
@@ -389,6 +426,16 @@ failures with a unique code and message.
 | `discounts[*].ext` | <ul class="gobl-test"><li>Doc type is T</li><li>Ext require [ar-arca-tourism-item]</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-30`<br />Tourism invoice discount requires 'ar-arca-tourism-item' extension |
 | `discounts[*].taxes` | <ul class="gobl-test"><li>Doc type is T</li><li>All of [VAT]</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-31`<br />Tourism invoice discount requires VAT taxes |
 | `discounts[*].taxes[*].ext` | <ul class="gobl-test"><li>Doc type is T</li><li>Ext require [ar-arca-tourism-item]</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-32`<br />Tourism invoice discount tax requires 'ar-arca-tourism-item' extension |
+| `payment` | <ul class="gobl-test"><li>Not (invoice type in [credit-note, debit-note])</li><li class="gobl-test-present">Present</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-33`<br />Payment is required for FCE invoices |
+| `payment.instructions` | <ul class="gobl-test"><li>Not (invoice type in [credit-note, debit-note])</li><li class="gobl-test-present">Present</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-34`<br />Payment instructions are required for FCE invoices |
+| `payment.instructions.ext` | <ul class="gobl-test"><li>Not (invoice type in [credit-note, debit-note])</li><li>Ext require [ar-arca-fce-transfer]</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-35`<br />FCE invoice requires 'ar-arca-fce-transfer' extension |
+| `payment.instructions.ext` | <ul class="gobl-test"><li>Not (invoice type in [credit-note, debit-note])</li><li>Ext 'ar-arca-fce-transfer' in [SCA, ADC]</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-36`<br />'ar-arca-fce-transfer' extension must be a valid code |
+| `payment.instructions.credit_transfer` | <ul class="gobl-test"><li>Not (invoice type in [credit-note, debit-note])</li><li class="gobl-test-present">Present</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-37`<br />Credit transfer is required for FCE invoices |
+| `payment.instructions.credit_transfer[*].number` | <ul class="gobl-test"><li>Not (invoice type in [credit-note, debit-note])</li><li class="gobl-test-present">Present</li><li>Matches `^\d{22}$`</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-38`<br />A credit transfer number (CBU) of 22 digits is required for FCE invoices |
+| `payment.terms` | <ul class="gobl-test"><li>Not (invoice type in [credit-note, debit-note])</li><li class="gobl-test-present">Present</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-39`<br />Payment terms are required for FCE invoices |
+| `payment.terms.due_dates` | <ul class="gobl-test"><li>Not (invoice type in [credit-note, debit-note])</li><li class="gobl-test-present">Present</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-40`<br />Payment due dates are required for FCE invoices |
+| `tax.ext` | <ul class="gobl-test"><li>Invoice type in [credit-note, debit-note]</li><li>Ext require [ar-arca-fce-annulment]</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-41`<br />FCE credit/debit note requires 'ar-arca-fce-annulment' extension |
+| `tax.ext` | <ul class="gobl-test"><li>Invoice type in [credit-note, debit-note]</li><li>Ext 'ar-arca-fce-annulment' in [S, N]</li></ul> | `GOBL-AR-ARCA-BILL-INVOICE-42`<br />'ar-arca-fce-annulment' extension must be a valid code |
 </Accordion>
 <Accordion title="bill.Charge">
 
