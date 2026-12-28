@@ -4,7 +4,7 @@ go 1.26.11
 
 require (
 	github.com/invopop/gobl v0.513.0
-	github.com/invopop/gobl.dev v0.513.8
+	github.com/invopop/gobl.dev v0.513.9
 	github.com/wk8/go-ordered-map/v2 v2.1.8
 )
 
@@ -18,7 +18,7 @@ require (
 	github.com/expr-lang/expr v1.17.8 // indirect
 	github.com/go-jose/go-jose/v4 v4.1.6 // indirect
 	github.com/google/uuid v1.6.0 // indirect
-	github.com/invopop/gobl.ar.arca v0.0.3 // indirect
+	github.com/invopop/gobl.ar.arca v0.0.6 // indirect
 	github.com/invopop/gobl.br.nfe v0.0.6 // indirect
 	github.com/invopop/gobl.br.nfse v0.0.4 // indirect
 	github.com/invopop/gobl.cii v0.87.0 // indirect
